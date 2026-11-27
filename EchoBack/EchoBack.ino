@@ -1,13 +1,15 @@
 #include "classifier.h"
 
 // Set to 1 for the optional 128x64 I2C SSD1306 from the earlier build.
-#define USE_OLED 0
+#define USE_OLED 1
 #if USE_OLED
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 Adafruit_SSD1306 screen(128, 64, &Wire, -1);
 bool screenReady = false;
+uint8_t oledAddress = 0;
+bool oledStatusReported = false;
 #endif
 
 constexpr uint32_t samplePeriodUs = 1000000 / audio::sampleRate;
@@ -38,13 +40,39 @@ void setup() {
   Wire.setSDA(PB7);
   Wire.setSCL(PB6);
   Wire.begin();
-  Wire.beginTransmission(0x3C);
-  screenReady = Wire.endTransmission() == 0 &&
-      screen.begin(SSD1306_SWITCHCAPVCC, 0x3C, false, false);
+  for (uint8_t address = 0x3C; address <= 0x3D; ++address) {
+    Wire.beginTransmission(address);
+    if (Wire.endTransmission() != 0) continue;
+
+    oledAddress = address;
+    screenReady = screen.begin(SSD1306_SWITCHCAPVCC, address, false, false);
+    if (screenReady) break;
+  }
+
+  if (screenReady) {
+    screen.clearDisplay();
+    screen.setTextColor(SSD1306_WHITE);
+    screen.setTextSize(1);
+    screen.setCursor(0, 0);
+    screen.println("EchoBack ready");
+    screen.display();
+    delay(2000);
+  }
 #endif
 }
 
 void loop() {
+#if USE_OLED
+  // Wait for the serial monitor so the startup result is visible after USB reconnects.
+  if (!oledStatusReported && Serial) {
+    if (oledAddress) {
+      Serial.print("OLED responds at 0x");
+      Serial.println(oledAddress, HEX);
+    }
+    Serial.println(screenReady ? "OLED test screen sent" : "OLED setup failed");
+    oledStatusReported = true;
+  }
+#endif
   if (!capture()) {
     Serial.println("ERROR,sample_overrun");
     delay(250);
@@ -78,3 +106,4 @@ void loop() {
   }
 #endif
 }
+
