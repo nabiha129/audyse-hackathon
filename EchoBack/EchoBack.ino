@@ -1,7 +1,7 @@
 #include "classifier.h"
 
 // Set to 1 for the optional 128x64 I2C SSD1306 from the earlier build.
-#define USE_OLED true
+#define USE_OLED 1
 #if USE_OLED
 #include <Wire.h>
 #include <Adafruit_GFX.h>
@@ -37,8 +37,8 @@ void setup() {
   analogRead(PA0);
   extractor.begin();
 #if USE_OLED
-  Wire.setSDA(PB7);
-  Wire.setSCL(PB6);
+  Wire.setSDA(PB9);
+  Wire.setSCL(PB8);
   Wire.begin();
   for (uint8_t address = 0x3C; address <= 0x3D; ++address) {
     Wire.beginTransmission(address);
@@ -73,6 +73,20 @@ void loop() {
     oledStatusReported = true;
   }
 #endif
+  if (Serial.available() && Serial.read() == 'R') {
+    if (!capture()) {
+      Serial.println("ERROR,record_overrun");
+      return;
+    }
+
+    Serial.print("PCM,");
+    Serial.print(audio::sampleRate);
+    Serial.print(',');
+    Serial.println(sizeof(samples));
+    Serial.write(reinterpret_cast<const uint8_t *>(samples), sizeof(samples));
+    return;
+  }
+
   if (!capture()) {
     Serial.println("ERROR,sample_overrun");
     delay(250);
