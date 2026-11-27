@@ -1,0 +1,7 @@
+Rows are actual labels. Columns are predictions.
+	background	reverse_alarm	speech
+background	8	0	0
+reverse_alarm	0	8	0
+speech	0	0	4
+Exported C:\Users\Nabiha\Documents\Codex\2026-11-27\we-x20\outputs\EchoBack-Trained\EchoBack\model.h
+Desktop C++ inference: 20/20 held-out synthetic windows classified correctly.
