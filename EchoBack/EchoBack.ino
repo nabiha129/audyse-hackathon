@@ -1,7 +1,7 @@
 #include "classifier.h"
 
 // Set to 1 for the optional 128x64 I2C SSD1306 from the earlier build.
-#define USE_OLED 1
+#define USE_OLED true
 #if USE_OLED
 #include <Wire.h>
 #include <Adafruit_GFX.h>
