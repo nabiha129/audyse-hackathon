@@ -1,7 +1,7 @@
 #include "classifier.h"
 
 // Set to 1 for the optional 128x64 I2C SSD1306 from the earlier build.
-#define USE_OLED 1
+#define USE_OLED true
 #if USE_OLED
 #include <Wire.h>
 #include <Adafruit_GFX.h>
@@ -20,11 +20,11 @@ float features[audio::featureCount];
 bool capture() {
   uint32_t deadline = micros();
   for (int16_t &sample : samples) {
-    while (static_cast<int32_t>(micros() - deadline) < 0) {}
+    while (static_cast<int32_t>(micros() - deadline) < 0) {/* Wait */}
     if (micros() - deadline >= samplePeriodUs) return false;
     const int reading = analogRead(PA0);
     if (micros() - deadline >= samplePeriodUs) return false;
-    sample = (reading - 2048) * 16;
+    sample = (int16_t)(reading - 2048) * 16;
     deadline += samplePeriodUs;
   }
   return true;

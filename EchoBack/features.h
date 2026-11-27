@@ -32,7 +32,9 @@ class Features {
       const int stride = frameSize / length;
       for (int base = 0; base < frameSize; base += length) {
         for (int j = 0; j < half; ++j) {
-          const int left = base + j, right = left + half, k = j * stride;
+          const int left = base + j;
+          const int right = left + half;
+          const int k = j * stride;
           const float r = real[right] * cosine[k] - imag[right] * sine[k];
           const float m = real[right] * sine[k] + imag[right] * cosine[k];
           real[right] = real[left] - r;
@@ -43,6 +45,7 @@ class Features {
       }
     }
   }
+
 
  public:
   void begin() {
